@@ -95,3 +95,7 @@ DOUBLE WIDE (Back)
 - **Set order is lost.** Ladder stamps every set with the session's save time, so sets are ordered by section and movement, light to heavy.
 - **Start time is estimated.** It's the save time minus the session timer, in your computer's time zone.
 - **Where sets show.** The Strava website shows sets, volume and the muscle map. The per-set detail is in the mobile app.
+
+## License
+
+MIT. See [LICENSE](LICENSE). Provided as is, with no warranty.
