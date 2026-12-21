@@ -7,6 +7,31 @@
       "group": "cardio"
     },
     {
+      "match": "stair ?(stepper|master|climber|mill)",
+      "strava": "STAIRMASTER",
+      "group": "cardio"
+    },
+    {
+      "match": "ski ?erg",
+      "strava": "SKI_ERG",
+      "group": "cardio"
+    },
+    {
+      "match": "assault bike|air bike",
+      "strava": "ASSAULT_BIKE",
+      "group": "cardio"
+    },
+    {
+      "match": "treadmill|\\b(jog|run|sprint)\\b",
+      "strava": "RUNNING",
+      "group": "cardio"
+    },
+    {
+      "match": "stationary bike|\\bbike\\b|elliptical",
+      "strava": "CARDIO_GENERIC",
+      "group": "cardio"
+    },
+    {
       "match": "lat pulldown.*neutral",
       "strava": "NEUTRAL_GRIP_LAT_PULLDOWN",
       "group": "pulls"
@@ -44,6 +69,11 @@
     {
       "match": "face pull",
       "strava": "FACE_PULL",
+      "group": "pulls"
+    },
+    {
+      "match": "upright row.*barbell|barbell.*upright row",
+      "strava": "BARBELL_UPRIGHT_ROW",
       "group": "pulls"
     },
     {
@@ -200,6 +230,11 @@
       "match": "skull crusher|tate press|(tricep|triceps) extension",
       "strava": "TRICEPS_EXTENSION_GENERIC",
       "group": "arms"
+    },
+    {
+      "match": "glute kickback|kickback.*(glute|hip|leg)",
+      "strava": "CABLE_KICKBACK",
+      "group": "legs"
     },
     {
       "match": "kickback",
@@ -413,7 +448,7 @@
     },
     {
       "match": "leg extension",
-      "strava": "LEG_EXTENSIONS",
+      "strava": "MACHINE_LEG_EXTENSION",
       "group": "legs"
     },
     {
@@ -467,6 +502,11 @@
       "group": "legs"
     },
     {
+      "match": "clean.*barbell|barbell.*clean|power clean",
+      "strava": "BARBELL_POWER_CLEAN",
+      "group": "legs"
+    },
+    {
       "match": "clean",
       "strava": "DUMBBELL_CLEAN",
       "group": "legs"
@@ -517,7 +557,17 @@
       "group": "core"
     },
     {
-      "match": "crunch|sit ?up|v ?up|v sit",
+      "match": "bicycle crunch",
+      "strava": "BICYCLE_CRUNCH",
+      "group": "core"
+    },
+    {
+      "match": "crunch",
+      "strava": "CRUNCH",
+      "group": "core"
+    },
+    {
+      "match": "sit ?up|v ?up|v sit",
       "strava": "SIT_UP_GENERIC",
       "group": "core"
     },
@@ -549,6 +599,11 @@
     {
       "match": "mountain climber",
       "strava": "MOUNTAIN_CLIMBER",
+      "group": "core"
+    },
+    {
+      "match": "suitcase",
+      "strava": "SUITCASE_CARRY",
       "group": "core"
     },
     {

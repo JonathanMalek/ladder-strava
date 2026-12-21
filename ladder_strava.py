@@ -40,7 +40,10 @@ from collections import OrderedDict
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-API = "https://www.strava.com/api/v3"
+# Strava is moving its API to https://api-v3.strava.com in 2027 (date not announced yet; the old URL
+# still works). Set STRAVA_API_BASE / STRAVA_OAUTH_BASE to switch without a code change.
+API = os.environ.get("STRAVA_API_BASE", "https://www.strava.com/api/v3").rstrip("/")
+OAUTH = os.environ.get("STRAVA_OAUTH_BASE", "https://www.strava.com/oauth").rstrip("/")
 CONFIG = Path(os.environ.get("LADDER_STRAVA_CONFIG", Path.home() / ".config/ladder-strava/strava.json"))
 START, END = "— Ladder sets —", "— end Ladder sets —"
 LB_TO_KG = 0.45359237
@@ -121,7 +124,7 @@ def http_json(url, data=None, headers=None, method=None, safe=True, tries=4, cfg
 def token(cfg):
     if cfg.get("expires_at", 0) > time.time() + 60:
         return cfg["access_token"]
-    t = http_json("https://www.strava.com/oauth/token", data=urllib.parse.urlencode({
+    t = http_json(f"{OAUTH}/token", data=urllib.parse.urlencode({
         "client_id": cfg["client_id"], "client_secret": cfg["client_secret"],
         "grant_type": "refresh_token", "refresh_token": cfg["refresh_token"]}).encode(), method="POST")
     cfg.update(access_token=t["access_token"], refresh_token=t["refresh_token"], expires_at=t["expires_at"])
@@ -134,7 +137,7 @@ def cmd_auth(_):
     print("   Set 'Authorization Callback Domain' to: localhost")
     cid = input("2. Client ID: ").strip()
     secret = getpass.getpass("   Client Secret (hidden): ").strip()
-    url = "https://www.strava.com/oauth/authorize?" + urllib.parse.urlencode({
+    url = f"{OAUTH}/authorize?" + urllib.parse.urlencode({
         "client_id": cid, "response_type": "code", "redirect_uri": "http://localhost",
         "approval_prompt": "force", "scope": "read,activity:read_all,activity:write"})
     print(f"3. Opening Strava; click Authorize. If no browser opens, use this link:\n\n   {url}\n")
@@ -146,7 +149,7 @@ def cmd_auth(_):
         sys.exit("No code in that address. Try again.")
     if "activity:write" not in q.get("scope", [""])[0]:
         sys.exit("Strava didn't grant activity:write. Re-run and leave every box ticked.")
-    t = http_json("https://www.strava.com/oauth/token", data=urllib.parse.urlencode({
+    t = http_json(f"{OAUTH}/token", data=urllib.parse.urlencode({
         "client_id": cid, "client_secret": secret, "code": q["code"][0],
         "grant_type": "authorization_code"}).encode(), method="POST")
     save_cfg({"client_id": cid, "client_secret": secret, "access_token": t["access_token"],
@@ -160,7 +163,7 @@ def api_get(cfg, path, params=None):
 
 # ---------------------------------------------------------------- Ladder CSV
 
-# Ladder's cardio finishers: often clicked through, not done. Whole words only, never a set with a
+# Optional (--skip-cardio): Ladder's cardio finishers, for people who mark them done without doing them. Whole words only, never a set with a
 # weight logged, and never a strength move that happens to contain one of these words
 # (Farmer's Walk, Walking Lunge, Monster Walk, Bear Crawl...).
 CARDIO = re.compile(r"\b(treadmill|rower|rowing machine|row ?erg|bike|biking|cycling|spin|elliptical|"
@@ -174,14 +177,14 @@ def is_cardio(r):
     return not fnum(r["weight_lb_logged"]) and bool(CARDIO.search(text)) and not NOT_CARDIO.search(text)
 
 
-def load_sessions(path, days, keep_cardio):
+def load_sessions(path, days, skip_cardio=False):
     """Returns {session_id: rows} and {session_id: names of the cardio movements left out}."""
     out, cardio = OrderedDict(), {}
     with open(path, newline="", encoding="utf-8") as f:
         for r in csv.DictReader(f):
             if r["date"] not in days:
                 continue
-            if not keep_cardio and is_cardio(r):
+            if skip_cardio and is_cardio(r):
                 cardio.setdefault(r["session_id"], set()).add(movement_name(r))
                 continue
             out.setdefault(r["session_id"], []).append(r)
@@ -190,7 +193,7 @@ def load_sessions(path, days, keep_cardio):
 
 def print_cardio(cardio, sid):
     if cardio.get(sid):
-        print(f"   left out as cardio (add --keep-cardio to include): {', '.join(sorted(cardio[sid]))}")
+        print(f"   left out as cardio (--skip-cardio): {', '.join(sorted(cardio[sid]))}")
 
 
 def fnum(v):
@@ -448,7 +451,8 @@ def main():
         g.add_argument("--date", help="YYYY-MM-DD")
         g.add_argument("--since", help="YYYY-MM-DD through today")
         p.add_argument("--apply", action="store_true", help="write to Strava (default: dry run)")
-        p.add_argument("--keep-cardio", action="store_true", help="include Ladder's cardio finishers")
+        p.add_argument("--skip-cardio", action="store_true",
+                       help="leave out unweighted cardio finishers (rower, treadmill, bike, walk, jog, run)")
         p.add_argument("--weight", choices=("logged", "per-hand"), default="logged",
                        help="logged = the number you typed in Ladder (default)")
     a = ap.parse_args()
@@ -459,7 +463,7 @@ def main():
         days = {(d0 + timedelta(days=i)).isoformat() for i in range((date.today() - d0).days + 1)}
     else:
         days = {a.date}
-    sessions, cardio = load_sessions(a.csv, days, a.keep_cardio)
+    sessions, cardio = load_sessions(a.csv, days, a.skip_cardio)
     if not sessions:
         sys.exit("No Ladder sessions on those dates in that CSV.")
     cfg = load_cfg()

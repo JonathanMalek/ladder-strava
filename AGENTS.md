@@ -71,7 +71,8 @@ python3 ladder_strava.py upload ladder-strength.csv --since 2026-12-14 --apply  
 Options:
 
 - `--date YYYY-MM-DD` or `--since YYYY-MM-DD` picks the sessions.
-- `--keep-cardio` includes Ladder's cardio finishers (rower, treadmill, bike, walk, jog). Leave them out unless the person says they actually do them.
+- `STRAVA_API_BASE` and `STRAVA_OAUTH_BASE` (environment variables) override Strava's URLs, for Strava's announced 2027 move to `https://api-v3.strava.com`. Don't set them until Strava says the new URL is live.
+- `--skip-cardio` leaves out Ladder's cardio finishers (unweighted rower, treadmill, bike, walk, jog, run). It's off by default: Ladder only logs a finisher if the person marked it done. Use it only if the person says they click through finishers without doing them.
 - `--weight per-hand` is for people who log one dumbbell's weight. The default, `logged`, uses exactly what they typed in Ladder. Ask if you're unsure how they log.
 
 When it's done, report what was uploaded or updated, with the Strava links it printed. Also report which sets were left out as unmapped or as cardio.

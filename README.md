@@ -44,7 +44,7 @@ Your agent shows you a dry run before it writes anything to Strava.
 
 Options:
 
-- `--keep-cardio` includes Ladder's cardio finishers. By default unweighted rower, treadmill, bike, walk, jog and run sets are left out, since many people click through them. Strength moves such as Farmer's Walk and Walking Lunge are never left out, and the dry run lists whatever was.
+- `--skip-cardio` leaves out Ladder's cardio finishers: unweighted rower, treadmill, bike, walk, jog and run sets. Off by default; the simplest approach is not to mark a finisher done in Ladder if you skip it. Use this flag if you tend to click through them anyway. Strength moves such as Farmer's Walk and Walking Lunge are never left out, and the dry run lists whatever was.
 - `--weight per-hand` halves two-dumbbell weights. One-weight moves (goblet squat, swing, pullover, single-arm work) and single-kettlebell moves stay as logged. The default uses exactly the number you entered in Ladder.
 
 A description block looks like this:
@@ -55,6 +55,11 @@ DOUBLE WIDE (Back)
 • Chest Supported Row: 8 @ 70 lb, 8 @ 110 lb ×2, 9 @ 110 lb
 — end Ladder sets —
 ```
+
+## Strava API notes
+
+- Strava's support FAQ says API access now needs a Strava subscription. Check that your account can create an API app before you start.
+- Strava is moving its API to `https://api-v3.strava.com` in early 2027. The date isn't announced yet, and the current URL keeps working until then. When it is announced, set `STRAVA_API_BASE` (and `STRAVA_OAUTH_BASE`, if Strava moves the sign-in URLs too) to switch without waiting for a new version of this repo.
 
 ## Known gaps
 
