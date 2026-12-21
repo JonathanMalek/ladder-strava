@@ -555,6 +555,41 @@
       "match": "farmer|suitcase carry",
       "strava": "FARMERS_CARRY",
       "group": "core"
+    },
+    {
+      "match": "dead ?bug",
+      "strava": "DEADBUG",
+      "group": "core"
+    },
+    {
+      "match": "bird dog",
+      "strava": "BIRD_DOG",
+      "group": "core"
+    },
+    {
+      "match": "clam",
+      "strava": "CLAMS",
+      "group": "legs"
+    },
+    {
+      "match": "fire hydrant",
+      "strava": "FIRE_HYDRANTS",
+      "group": "legs"
+    },
+    {
+      "match": "pull[\\s-]?apart",
+      "strava": "BAND_PULLAPARTS",
+      "group": "shoulders"
+    },
+    {
+      "match": "\\bt[\\s-]?raise",
+      "strava": "FLOOR_T_RAISE",
+      "group": "shoulders"
+    },
+    {
+      "match": "march",
+      "strava": "STANDING_MARCH",
+      "group": "core"
     }
   ]
 }

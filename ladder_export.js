@@ -52,13 +52,13 @@
 
   // Warm-ups and stretches are left out of ladder-strength.csv (errs toward removing).
   const WARM = /activat|warm[\s-]?up|prim(e|ing)|mobili|stretch|opening|breath|cool[\s-]?down|recovery|hip love|pre ?& ?post|prep|flow|release|unwind/i;
-  const STRETCHNAME = /stretch|circle|opener|mobility|world'?s greatest|cat[\s-]?cow|child'?s pose|pigeon|foam roll|lacrosse|breath|inchworm|windmill|thread the needle|90\/90|reach|open book|scorpion|dislocat|pose|release|deep hold|wall slide/i;
+  const STRETCHNAME = /stretch|circle|opener|mobility|world'?s greatest|cat[\s-]?cow|child'?s pose|pigeon|foam roll|lacrosse|breath|inchworm|windmill|thread the needle|90\/90|reach|open book|scorpion|dislocat|pose|release|deep hold|wall slide|shoulder roll|leg swing|thoracic|ex(terior|ternal) rotation/i;
   // Warm-up drills that are also real bodyweight strength work: removed only when the set has no plan
   // section to go by. In a warm-up section WARM already removes them; in a main block they stay.
-  const DRILLNAME = /rotation|rotating|swing|march|walking lunge|halo|cossack|bird dog|dead bug|glute bridge|clamshell|fire hydrant|y[\s-]?raise|t[\s-]?raise|shoulder (tap|roll)|pull[\s-]?apart|band/i;
+  const DRILLNAME = /rotation|rotating|swing|march|walking lunge|halo|cossack|bird dog|dead bug|glute bridge|clamshell|fire hydrant|\b[yt][\s-]?raise|shoulder tap|pull[\s-]?apart|band/i;
   // weight_per_hand_lb: Ladder suggests the combined total for two-dumbbell moves, so a dumbbell weight is
   // halved unless the move uses one implement. A kettlebell move is taken as one kettlebell unless it says double.
-  const ONE_WEIGHT = /goblet|swing|pullover|halo|windmill|get[\s-]?up|suitcase|russian twist|around the world|woodchop|sit[\s-]?up|crunch|v[\s-]?up|single[\s-](arm|leg)|one[\s-](arm|hand)|•\s*(right|left)/i;
+  const ONE_WEIGHT = /goblet|(?<!delt )swing|single weight|pullover|halo|windmill|get[\s-]?up|suitcase|russian twist|around the world|woodchop|sit[\s-]?up|crunch|v[\s-]?up|single[\s-](arm|leg)|one[\s-](arm|hand)|•\s*(right|left)/i;
   const TWO_KB = /double|dual|\b2\s*(kb|kettlebells?)\b/i;
   const TOOLS = /foam roller|lacrosse ball|yoga block|resistance band/i;
 

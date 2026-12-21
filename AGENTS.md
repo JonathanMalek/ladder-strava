@@ -77,7 +77,7 @@ Options:
 When it's done, report what was uploaded or updated, with the Strava links it printed. Also report which sets were left out as unmapped or as cardio.
 
 - If an upload says it is still processing, or a run stops with a network error or a 5xx on an upload, don't rerun yet. Give the person https://www.strava.com/athlete/training and ask them to check whether the activity appeared. A rerun before it shows up makes a duplicate.
-- If Strava's rate limit is reached, the tool waits for the 15-minute window to reset by itself. If the daily limit is used up, it stops: rerun the next day.
+- If Strava's rate limit is reached, the tool waits up to 15 minutes for the window to reset by itself. For a long `--since` run, use a command timeout over 15 minutes, or run it in the background. If you kill it mid-wait, nothing is lost: a rerun skips what's done. If the daily limit is used up, it stops: rerun the next day.
 - `describe` writes only to an activity whose name contains the workout's first word. If there isn't exactly one, it skips the session and lists what it left alone.
 
 ## Fixing unmapped movements

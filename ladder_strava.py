@@ -84,12 +84,16 @@ def wait_for_rate_limit(headers):
     time.sleep(wait)
 
 
-def http_json(url, data=None, headers=None, method=None, safe=True, tries=4):
+def http_json(url, data=None, headers=None, method=None, safe=True, tries=4, cfg=None):
     """safe=False is for a request that must not be sent twice blindly (an upload): only a 429,
-    which Strava never acted on, is retried."""
+    which Strava never acted on, is retried. With cfg, each attempt gets a fresh access token,
+    since a rate-limit wait can outlast one."""
     where, fails, waits = url.split("?")[0], 0, 0
     while True:
-        req = urllib.request.Request(url, data=data, headers=headers or {}, method=method)
+        h = dict(headers or {})
+        if cfg is not None:
+            h["Authorization"] = "Bearer " + token(cfg)
+        req = urllib.request.Request(url, data=data, headers=h, method=method)
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
                 return json.loads(r.read() or b"null")
@@ -152,7 +156,7 @@ def cmd_auth(_):
 
 def api_get(cfg, path, params=None):
     url = API + path + ("?" + urllib.parse.urlencode(params) if params else "")
-    return http_json(url, headers={"Authorization": "Bearer " + token(cfg)})
+    return http_json(url, cfg=cfg)
 
 # ---------------------------------------------------------------- Ladder CSV
 
@@ -325,7 +329,7 @@ def cmd_describe(a, cfg, sessions, cardio):
         if a.apply:
             http_json(f"{API}/activities/{act['id']}", method="PUT",
                       data=urllib.parse.urlencode({"description": merge_description(act.get("description"), block)}).encode(),
-                      headers={"Authorization": "Bearer " + token(cfg)})
+                      cfg=cfg)
             print("   description updated")
         else:
             print("   (dry run; add --apply)")
@@ -385,7 +389,7 @@ def post_upload(cfg, body, name, sid):
                  f'Content-Type: application/json\r\n\r\n'.encode() + json.dumps(body).encode() + b"\r\n")
     parts.append(f"--{b}--\r\n".encode())
     up = http_json(f"{API}/uploads", data=b"".join(parts), method="POST", safe=False,
-                   headers={"Authorization": "Bearer " + token(cfg), "Content-Type": f"multipart/form-data; boundary={b}"})
+                   cfg=cfg, headers={"Content-Type": f"multipart/form-data; boundary={b}"})
     # Strava says processing averages under 2 s and asks for polls at most once a second.
     delay, deadline = 1, time.time() + 180
     while not (up.get("activity_id") or up.get("error")) and time.time() < deadline:
