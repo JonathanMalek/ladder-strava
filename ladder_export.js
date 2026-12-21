@@ -52,7 +52,14 @@
 
   // Warm-ups and stretches are left out of ladder-strength.csv (errs toward removing).
   const WARM = /activat|warm[\s-]?up|prim(e|ing)|mobili|stretch|opening|breath|cool[\s-]?down|recovery|hip love|pre ?& ?post|prep|flow|release|unwind/i;
-  const STRETCHNAME = /stretch|circle|opener|mobility|rotation|rotating|world'?s greatest|cat[\s-]?cow|child'?s pose|pigeon|foam roll|lacrosse|breath|swing|march|inchworm|walking lunge|windmill|thread the needle|90\/90|reach|open book|scorpion|halo|dislocat|cossack|bird dog|dead bug|glute bridge|clamshell|fire hydrant|y[\s-]?raise|t[\s-]?raise|shoulder (tap|roll)|pull[\s-]?apart|band|pose|release|deep hold|wall slide/i;
+  const STRETCHNAME = /stretch|circle|opener|mobility|world'?s greatest|cat[\s-]?cow|child'?s pose|pigeon|foam roll|lacrosse|breath|inchworm|windmill|thread the needle|90\/90|reach|open book|scorpion|dislocat|pose|release|deep hold|wall slide/i;
+  // Warm-up drills that are also real bodyweight strength work: removed only when the set has no plan
+  // section to go by. In a warm-up section WARM already removes them; in a main block they stay.
+  const DRILLNAME = /rotation|rotating|swing|march|walking lunge|halo|cossack|bird dog|dead bug|glute bridge|clamshell|fire hydrant|y[\s-]?raise|t[\s-]?raise|shoulder (tap|roll)|pull[\s-]?apart|band/i;
+  // weight_per_hand_lb: Ladder suggests the combined total for two-dumbbell moves, so a dumbbell weight is
+  // halved unless the move uses one implement. A kettlebell move is taken as one kettlebell unless it says double.
+  const ONE_WEIGHT = /goblet|swing|pullover|halo|windmill|get[\s-]?up|suitcase|russian twist|around the world|woodchop|sit[\s-]?up|crunch|v[\s-]?up|single[\s-](arm|leg)|one[\s-](arm|hand)|•\s*(right|left)/i;
+  const TWO_KB = /double|dual|\b2\s*(kb|kettlebells?)\b/i;
   const TOOLS = /foam roller|lacrosse ball|yoga block|resistance band/i;
 
   const download = (text, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
@@ -101,9 +108,11 @@
         const mv = mvName[x.movementID] || {}; const c = planFor(x) || {}; const s = sess[x.workoutSessionID] || {};
         const movement = famName[mv.fam] || c.famName || mv.base || ''; const variant = mv.name || '';
         const eq = eqMap[x.equipmentID] || ''; const lb = x.massVal ?? '';
-        let per = ''; if (lb !== '' && /dumbbell|kettlebell/i.test(eq)) per = /•\s*(Right|Left)|single[- ](arm|leg)/i.test(variant + ' ' + movement) ? lb : lb / 2;
+        const vm = variant + ' ' + movement;
+        let per = ''; if (lb !== '' && /dumbbell|kettlebell/i.test(eq)) per = ONE_WEIGHT.test(vm) ? lb : (/dumbbell/i.test(eq) || TWO_KB.test(vm)) ? lb / 2 : lb;
         const why = []; if (TOOLS.test(eq)) why.push('recovery-tool'); if (/mobility/i.test(c.category || '')) why.push('category-mobility');
         if (lb === '' && WARM.test(c.sec || '')) why.push('warmup-section'); if (lb === '' && STRETCHNAME.test(movement)) why.push('stretch-name');
+        if (lb === '' && !c.sec && DRILLNAME.test(movement)) why.push('drill-name');
         const [d, t] = (x.entryDTStr || '').split(' ');
         return [d, (t || '').slice(0, 8), movement, variant, eq, pct(x.intensity), x.intensity === 'AMRAP' ? 'Y' : '', x.numReps, lb, per, x.massOneRepMax, x.timeS, x.roundCount,
           s.name, s.type, (s.dateStr || '').slice(0, 10), c.sec, c.name, c.category, c.reps, pct(c.intensity), c.dur, c.weight, c.sub ? 'Y' : '',

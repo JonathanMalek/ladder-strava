@@ -44,8 +44,8 @@ Your agent shows you a dry run before it writes anything to Strava.
 
 Options:
 
-- `--keep-cardio` includes Ladder's cardio finishers. By default the rower, treadmill, bike, walk and jog are left out, since many people click through them.
-- `--weight per-hand` halves two-dumbbell weights. The default uses exactly the number you entered in Ladder.
+- `--keep-cardio` includes Ladder's cardio finishers. By default unweighted rower, treadmill, bike, walk, jog and run sets are left out, since many people click through them. Strength moves such as Farmer's Walk and Walking Lunge are never left out, and the dry run lists whatever was.
+- `--weight per-hand` halves two-dumbbell weights. One-weight moves (goblet squat, swing, pullover, single-arm work) and single-kettlebell moves stay as logged. The default uses exactly the number you entered in Ladder.
 
 A description block looks like this:
 

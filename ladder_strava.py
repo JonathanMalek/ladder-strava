@@ -25,6 +25,7 @@ Standard library only (Python 3.9+). Your Strava tokens live in
 import argparse
 import csv
 import getpass
+import http.client
 import json
 import os
 import re
@@ -53,23 +54,64 @@ def load_cfg():
 
 
 def save_cfg(cfg):
-    CONFIG.parent.mkdir(parents=True, exist_ok=True)
-    CONFIG.write_text(json.dumps(cfg, indent=2))
-    os.chmod(CONFIG, 0o600)
+    # Created 0600 from the start (never briefly world-readable), then swapped in atomically.
+    CONFIG.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    tmp = CONFIG.with_name(CONFIG.name + ".tmp")
+    tmp.unlink(missing_ok=True)
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w") as f:
+        f.write(json.dumps(cfg, indent=2))
+    os.replace(tmp, CONFIG)
 
 
-def http_json(url, data=None, headers=None, method=None, tries=3):
-    for i in range(tries):
+CHECK_STRAVA = "check https://www.strava.com/athlete/training before rerunning, or you may get a duplicate"
+
+
+def wait_for_rate_limit(headers):
+    # Strava sends "15-minute,daily" pairs in X-RateLimit-* (all calls) and X-ReadRateLimit-* (reads).
+    for p in ("X-RateLimit", "X-ReadRateLimit"):
+        try:
+            limit = int(headers.get(f"{p}-Limit").split(",")[1])
+            usage = int(headers.get(f"{p}-Usage").split(",")[1])
+        except (AttributeError, IndexError, ValueError):
+            continue
+        if usage >= limit:
+            sys.exit("Strava's daily API limit is used up (it resets at midnight UTC). "
+                     "Rerun then: sessions already done are skipped.")
+    # The 15-minute windows reset at :00, :15, :30 and :45.
+    wait = 900 - time.time() % 900 + 5
+    print(f"   Strava's rate limit was reached; waiting {int(wait // 60) + 1} min for it to reset...", flush=True)
+    time.sleep(wait)
+
+
+def http_json(url, data=None, headers=None, method=None, safe=True, tries=4):
+    """safe=False is for a request that must not be sent twice blindly (an upload): only a 429,
+    which Strava never acted on, is retried."""
+    where, fails, waits = url.split("?")[0], 0, 0
+    while True:
         req = urllib.request.Request(url, data=data, headers=headers or {}, method=method)
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
                 return json.loads(r.read() or b"null")
         except urllib.error.HTTPError as e:
-            if e.code in (429,) or e.code >= 500:
-                time.sleep(5 * (i + 1))
+            if e.code == 429 and waits < 3:
+                waits += 1
+                wait_for_rate_limit(e.headers)
                 continue
-            sys.exit(f"Strava {e.code} on {url.split('?')[0]}: {e.read()[:300]!r}")
-    sys.exit(f"Strava kept failing on {url.split('?')[0]}")
+            if e.code >= 500 and safe and fails < tries - 1:
+                fails += 1
+                time.sleep(5 * fails)
+                continue
+            if e.code >= 500 and not safe:
+                sys.exit(f"Strava {e.code} on {where}. It may have accepted the upload anyway: {CHECK_STRAVA}.")
+            sys.exit(f"Strava {e.code} on {where}: {e.read()[:300]!r}")
+        except (OSError, http.client.HTTPException) as e:  # DNS, refused, reset, timeout
+            if not safe:
+                sys.exit(f"Network error on {where} ({e}). The upload may have reached Strava: {CHECK_STRAVA}.")
+            if fails >= tries - 1:
+                sys.exit(f"Network kept failing on {where}: {e}")
+            fails += 1
+            time.sleep(5 * fails)
 
 
 def token(cfg):
@@ -114,19 +156,37 @@ def api_get(cfg, path, params=None):
 
 # ---------------------------------------------------------------- Ladder CSV
 
-CARDIO = re.compile(r"treadmill|rower|rowing|bike|cycl|elliptical|stair|ski ?erg|walk|jog|\brun", re.I)
+# Ladder's cardio finishers: often clicked through, not done. Whole words only, never a set with a
+# weight logged, and never a strength move that happens to contain one of these words
+# (Farmer's Walk, Walking Lunge, Monster Walk, Bear Crawl...).
+CARDIO = re.compile(r"\b(treadmill|rower|rowing machine|row ?erg|bike|biking|cycling|spin|elliptical|"
+                    r"stair ?(climber|master|mill)|ski ?erg|walk|walking|jog|jogging|run|running)\b", re.I)
+NOT_CARDIO = re.compile(r"lunge|carry|farmer|suitcase|crunch|plank|crawl|squat|lateral|monster|band|"
+                        r"duck|bear|crab|wall|lift|press|curl|hold", re.I)
+
+
+def is_cardio(r):
+    text = f"{r['movement']} {r['variant']} {r['equipment']}"
+    return not fnum(r["weight_lb_logged"]) and bool(CARDIO.search(text)) and not NOT_CARDIO.search(text)
 
 
 def load_sessions(path, days, keep_cardio):
-    out = OrderedDict()
+    """Returns {session_id: rows} and {session_id: names of the cardio movements left out}."""
+    out, cardio = OrderedDict(), {}
     with open(path, newline="", encoding="utf-8") as f:
         for r in csv.DictReader(f):
             if r["date"] not in days:
                 continue
-            if not keep_cardio and CARDIO.search(f"{r['movement']} {r['variant']} {r['equipment']}"):
-                continue  # Ladder's cardio finishers: often clicked through, not done
+            if not keep_cardio and is_cardio(r):
+                cardio.setdefault(r["session_id"], set()).add(movement_name(r))
+                continue
             out.setdefault(r["session_id"], []).append(r)
-    return out
+    return out, cardio
+
+
+def print_cardio(cardio, sid):
+    if cardio.get(sid):
+        print(f"   left out as cardio (add --keep-cardio to include): {', '.join(sorted(cardio[sid]))}")
 
 
 def fnum(v):
@@ -195,31 +255,72 @@ def merge_description(old, block):
     return (old.rstrip() + "\n\n" + block).strip()
 
 
-def day_activities(cfg, day):
-    d = datetime.strptime(day, "%Y-%m-%d")
-    acts = api_get(cfg, "/athlete/activities", {"after": int((d - timedelta(days=1)).timestamp()),
-                                                "before": int((d + timedelta(days=2)).timestamp()), "per_page": 50})
-    return [a for a in acts if a["start_date_local"][:10] == day]
+def fetch_activities(cfg, dates):
+    """Every activity from the day before the first date to the day after the last: one paged
+    listing for the whole run, not one call per session, to stay inside Strava's rate limits."""
+    after = int((datetime.fromisoformat(min(dates)) - timedelta(days=1)).timestamp())
+    before = int((datetime.fromisoformat(max(dates)) + timedelta(days=2)).timestamp())
+    out, page = [], 1
+    while True:
+        batch = api_get(cfg, "/athlete/activities", {"after": after, "before": before, "per_page": 200, "page": page})
+        out += batch
+        if len(batch) < 200:
+            return out
+        page += 1
 
 
-def ladder_synced(acts, workout):
+def session_window(rows):
+    """(start, end, minutes) in this machine's zone. Ladder saves a session when it ends, so
+    start = save time minus the session timer; a session saved after midnight starts the day before."""
+    r0 = rows[0]
+    minutes = int(fnum(r0["session_duration_min"]) or 45)
+    end = datetime.strptime(f"{r0['date']} {r0['time']}", "%Y-%m-%d %H:%M:%S").astimezone()
+    return end - timedelta(minutes=minutes), end, minutes
+
+
+def link(a):
+    return f"https://www.strava.com/activities/{a['id']} '{a['name']}'"
+
+
+def uploaded_by_us(acts, sid):
+    return [a for a in acts if (a.get("external_id") or "").startswith(f"ladder-{sid}-")]
+
+
+def overlaps(a, start, end):
+    s = datetime.fromisoformat(a["start_date"].replace("Z", "+00:00"))
+    return s < end and s + timedelta(seconds=a.get("elapsed_time") or 0) > start
+
+
+def ladder_candidates(acts, rows):
+    """Strength activities on the session's date (or the date it started), not uploaded by this tool.
+    Returns (named, others): `named` have the workout's first word in their name, so they look like
+    Ladder's own sync. `others` don't, and are never treated as Ladder's."""
+    start, _, _ = session_window(rows)
+    dates = {rows[0]["date"], start.date().isoformat()}
     kinds = ("WeightTraining", "Workout", "Crossfit", "HighIntensityIntervalTraining")
-    same = [a for a in acts if a.get("sport_type", a.get("type")) in kinds
+    same = [a for a in acts if a["start_date_local"][:10] in dates
+            and a.get("sport_type", a.get("type")) in kinds
             and not (a.get("external_id") or "").startswith("ladder-")]
-    key = (workout or "").split(" ")[0].lower()
-    return [a for a in same if key and key in a["name"].lower()] or same
+    key = (rows[0]["plan_workout"] or "").split(" ")[0].lower()
+    named = [a for a in same if key and key in a["name"].lower()]
+    return named, [a for a in same if a not in named]
 
 
-def cmd_describe(a, cfg, sessions):
+def cmd_describe(a, cfg, sessions, cardio):
+    acts = fetch_activities(cfg, [rows[0]["date"] for rows in sessions.values()])
     for sid, rows in sessions.items():
         day, name = rows[0]["date"], rows[0]["plan_workout"]
         block = format_block(rows, a.weight)
         print(f"\n=== {day} {name}: {len(rows)} sets\n{block}")
-        m = ladder_synced(day_activities(cfg, day), name)
-        if len(m) != 1:
-            print(f"!! {len(m)} candidate Strava activities on {day}; skipped")
+        print_cardio(cardio, sid)
+        named, others = ladder_candidates(acts, rows)
+        if len(named) != 1:
+            print(f"!! {len(named)} Strava activities on {day} have '{name.split(' ')[0]}' in their name, "
+                  "so I can't tell which one Ladder posted; skipped")
+            for x in named + others:
+                print(f"   not touched: {link(x)}")
             continue
-        act = api_get(cfg, f"/activities/{m[0]['id']}")
+        act = api_get(cfg, f"/activities/{named[0]['id']}")
         print(f"-> https://www.strava.com/activities/{act['id']} '{act['name']}'")
         if a.apply:
             http_json(f"{API}/activities/{act['id']}", method="PUT",
@@ -250,10 +351,7 @@ def exercise_type(r):
 
 def build_upload(rows, mode):
     r0 = rows[0]
-    minutes = int(fnum(r0["session_duration_min"]) or 45)
-    # Ladder saves the session at the end; start = save time minus the session timer, in this machine's zone
-    end_local = datetime.strptime(f"{r0['date']} {r0['time']}", "%Y-%m-%d %H:%M:%S").astimezone()
-    start = end_local - timedelta(minutes=minutes)
+    start, _, minutes = session_window(rows)
     sets, unmapped = [], set()
     for r in sorted(rows, key=lambda x: (x["plan_section"], movement_name(x), sort_key(mode)(x))):
         ex = exercise_type(r)
@@ -286,38 +384,52 @@ def post_upload(cfg, body, name, sid):
     parts.append(f'--{b}\r\nContent-Disposition: form-data; name="file"; filename="{fields["external_id"]}"\r\n'
                  f'Content-Type: application/json\r\n\r\n'.encode() + json.dumps(body).encode() + b"\r\n")
     parts.append(f"--{b}--\r\n".encode())
-    up = http_json(f"{API}/uploads", data=b"".join(parts), method="POST",
+    up = http_json(f"{API}/uploads", data=b"".join(parts), method="POST", safe=False,
                    headers={"Authorization": "Bearer " + token(cfg), "Content-Type": f"multipart/form-data; boundary={b}"})
-    for _ in range(20):
-        if up.get("activity_id") or up.get("error"):
-            break
-        time.sleep(3)
+    # Strava says processing averages under 2 s and asks for polls at most once a second.
+    delay, deadline = 1, time.time() + 180
+    while not (up.get("activity_id") or up.get("error")) and time.time() < deadline:
+        time.sleep(delay)
+        delay = min(delay * 2, 15)
         up = api_get(cfg, f"/uploads/{up['id']}")
     return up
 
 
-def cmd_upload(a, cfg, sessions):
+def cmd_upload(a, cfg, sessions, cardio):
+    acts = fetch_activities(cfg, [rows[0]["date"] for rows in sessions.values()])
     for sid, rows in sessions.items():
         day, name = rows[0]["date"], rows[0]["plan_workout"]
         body, unmapped = build_upload(rows, a.weight)
         print(f"\n=== {day} {name}: {len(body['sets'])} sets" + (f"; not mapped, left out: {', '.join(unmapped)}" if unmapped else ""))
-        acts = day_activities(cfg, day)
-        if any((x.get("external_id") or "").startswith(f"ladder-{sid}") for x in acts):
-            print("   already uploaded; skipped")
+        print_cardio(cardio, sid)
+        done = uploaded_by_us(acts, sid)
+        if done:
+            print(f"   already uploaded: {link(done[0])}; skipped")
             continue
-        clash = ladder_synced(acts, name)
-        if clash:
-            print(f"!! Ladder's sync already posted https://www.strava.com/activities/{clash[0]['id']} "
-                  f"'{clash[0]['name']}'. Strava will reject an overlapping upload: delete that one, then rerun.")
+        if not body["sets"]:
+            print("   no mapped sets, so nothing to upload; skipped")
             continue
+        named, others = ladder_candidates(acts, rows)
+        if named:
+            print(f"!! Ladder's sync seems to have posted {link(named[0])}, since its name has "
+                  f"'{name.split(' ')[0]}' in it. Strava rejects an overlapping upload: if that is Ladder's, "
+                  "delete it, then rerun.")
+            continue
+        start, end, _ = session_window(rows)
+        for x in others:
+            if overlaps(x, start, end):
+                print(f"   note: {link(x)} overlaps this session's time; Strava may reject the upload because of it")
         if not a.apply:
             print("   (dry run; add --apply)")
             continue
         up = post_upload(cfg, body, f"Ladder: {name}", sid)
         if up.get("activity_id"):
             print(f"   https://www.strava.com/activities/{up['activity_id']}")
+        elif up.get("error"):
+            print(f"   upload failed: {re.sub(r'<[^>]+>', '', up['error']).strip()}")
         else:
-            print(f"   upload failed: {up.get('error') or up.get('status')}")
+            print(f"   still processing at Strava after 3 minutes (upload {up['id']}). It may still appear: "
+                  f"{CHECK_STRAVA}.")
 
 # ---------------------------------------------------------------- main
 
@@ -343,11 +455,11 @@ def main():
         days = {(d0 + timedelta(days=i)).isoformat() for i in range((date.today() - d0).days + 1)}
     else:
         days = {a.date}
-    sessions = load_sessions(a.csv, days, a.keep_cardio)
+    sessions, cardio = load_sessions(a.csv, days, a.keep_cardio)
     if not sessions:
         sys.exit("No Ladder sessions on those dates in that CSV.")
     cfg = load_cfg()
-    (cmd_upload if a.cmd == "upload" else cmd_describe)(a, cfg, sessions)
+    (cmd_upload if a.cmd == "upload" else cmd_describe)(a, cfg, sessions, cardio)
 
 
 if __name__ == "__main__":
