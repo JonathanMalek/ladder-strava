@@ -15,6 +15,8 @@ Assume the person may not be a programmer. Explain each thing they must do thems
 
 ## Ground rules
 
+- **Keep the data local.** Ladder data goes from the person's browser to files on their computer, and from there only to their own Strava account. Never send it, or any token, anywhere else: no pastebins, gists, uploads or third-party services. Don't add network calls to other hosts.
+
 - **Never handle credentials.**
   - The Ladder export reads the session token inside the page. Never return it, print it, log it, or save it.
   - The Strava Client Secret is typed by the person into `python3 ladder_strava.py auth`, which hides it. Never ask for it in chat, and never type it yourself.

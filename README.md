@@ -4,6 +4,17 @@ Ladder (joinladder.com) has no export and sends Strava only a title, a time and 
 
 It's built to be run by an AI agent that can drive your browser and run commands on your computer, such as Claude with Claude in Chrome. [AGENTS.md](AGENTS.md) tells the agent how to do it safely.
 
+## Your data stays yours
+
+Everything runs on your own computer, with your own accounts. Nobody else is in the middle, including the author of this repo.
+
+- **Ladder:** your browser reads your journal from Ladder, signed in as you, the same way the Ladder website does. The data goes into a CSV file on your computer.
+- **Strava:** the script on your computer sends your sets to Strava using **your own** Strava API app and sign-in. The tokens stay in a file on your computer that only you can read.
+- **Nothing else:** there's no server, no shared app, no analytics and no tracking. The code only contacts Ladder and Strava, and you can check that yourself: it's two short files.
+- **Your AI agent:** the agent you use reads the CSV and the dry-run output while it works, so that information is handled under your agent provider's terms, as with anything else you ask it to do.
+
+This project isn't affiliated with Ladder or Strava. Use it with your own accounts only.
+
 ## Easy start (no coding needed)
 
 **You'll need:**
