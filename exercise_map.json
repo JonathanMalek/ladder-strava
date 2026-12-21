@@ -1,0 +1,560 @@
+{
+  "_about": "Ladder movement -> Strava exercise_type. Each 'match' is a case-insensitive regular expression tested against 'variant movement equipment' from the Ladder CSV. The first match wins, so put specific patterns above general ones. 'strava' must be a value from Strava's list: https://developers.strava.com/docs/uploads/ (JSON - Strength Training > Supported Exercises).",
+  "map": [
+    {
+      "match": "rower|rowing machine",
+      "strava": "ROWING_MACHINE",
+      "group": "cardio"
+    },
+    {
+      "match": "lat pulldown.*neutral",
+      "strava": "NEUTRAL_GRIP_LAT_PULLDOWN",
+      "group": "pulls"
+    },
+    {
+      "match": "lat pulldown.*(reverse|underhand)",
+      "strava": "UNDERHAND_LAT_PULLDOWN",
+      "group": "pulls"
+    },
+    {
+      "match": "lat pulldown",
+      "strava": "LAT_PULLDOWN",
+      "group": "pulls"
+    },
+    {
+      "match": "straight arm pulldown",
+      "strava": "STRAIGHT_ARM_PULLDOWN",
+      "group": "pulls"
+    },
+    {
+      "match": "pullover",
+      "strava": "DUMBBELL_PULLOVER",
+      "group": "pulls"
+    },
+    {
+      "match": "pull up.*assist",
+      "strava": "MACHINE_ASSISTED_PULL_UP",
+      "group": "pulls"
+    },
+    {
+      "match": "chin up|pull up",
+      "strava": "PULL_UP_GENERIC",
+      "group": "pulls"
+    },
+    {
+      "match": "face pull",
+      "strava": "FACE_PULL",
+      "group": "pulls"
+    },
+    {
+      "match": "upright row",
+      "strava": "CABLE_UPRIGHT_ROW",
+      "group": "pulls"
+    },
+    {
+      "match": "chest supported high row",
+      "strava": "MACHINE_ISOLATERAL_HIGH_ROW",
+      "group": "pulls"
+    },
+    {
+      "match": "chest supported row",
+      "strava": "CHEST_SUPPORTED_ROW",
+      "group": "pulls"
+    },
+    {
+      "match": "meadows row",
+      "strava": "MEADOWS_ROW",
+      "group": "pulls"
+    },
+    {
+      "match": "pendlay row",
+      "strava": "BENT_OVER_BARBELL_ROW",
+      "group": "pulls"
+    },
+    {
+      "match": "seated row",
+      "strava": "SEATED_CABLE_ROW",
+      "group": "pulls"
+    },
+    {
+      "match": "bent over row.*barbell",
+      "strava": "BENT_OVER_BARBELL_ROW",
+      "group": "pulls"
+    },
+    {
+      "match": "bent over row|half kneeling row",
+      "strava": "BENT_OVER_DUMBBELL_ROW",
+      "group": "pulls"
+    },
+    {
+      "match": "\\brow\\b",
+      "strava": "ROW_GENERIC",
+      "group": "pulls"
+    },
+    {
+      "match": "shrug.*barbell",
+      "strava": "BARBELL_SHRUG",
+      "group": "pulls"
+    },
+    {
+      "match": "shrug",
+      "strava": "DUMBBELL_SHRUG",
+      "group": "pulls"
+    },
+    {
+      "match": "reverse curl",
+      "strava": "BARBELL_REVERSE_CURL",
+      "group": "arms"
+    },
+    {
+      "match": "wrist curl.*reverse",
+      "strava": "DUMBBELL_REVERSE_WRIST_CURL",
+      "group": "arms"
+    },
+    {
+      "match": "wrist curl",
+      "strava": "DUMBBELL_WRIST_CURL",
+      "group": "arms"
+    },
+    {
+      "match": "hammer curl",
+      "strava": "DUMBBELL_HAMMER_CURL",
+      "group": "arms"
+    },
+    {
+      "match": "zottman",
+      "strava": "DUMBBELL_ZOTTMAN_CURL",
+      "group": "arms"
+    },
+    {
+      "match": "spider curl",
+      "strava": "SPIDER_CURL",
+      "group": "arms"
+    },
+    {
+      "match": "preacher curl",
+      "strava": "EZ_BAR_PREACHER_CURL",
+      "group": "arms"
+    },
+    {
+      "match": "concentration",
+      "strava": "CONCENTRATION_CURL",
+      "group": "arms"
+    },
+    {
+      "match": "bayesian",
+      "strava": "BAYESIAN_CURL",
+      "group": "arms"
+    },
+    {
+      "match": "21'?s",
+      "strava": "TWENTY_ONES_BICEP_CURL",
+      "group": "arms"
+    },
+    {
+      "match": "curl.*incline",
+      "strava": "INCLINE_DUMBBELL_BICEPS_CURL",
+      "group": "arms"
+    },
+    {
+      "match": "(bicep|biceps) curl.*cable|cable.*(bicep|biceps) curl",
+      "strava": "CABLE_BICEPS_CURL",
+      "group": "arms"
+    },
+    {
+      "match": "(bicep|biceps) curl.*barbell",
+      "strava": "BARBELL_BICEPS_CURL",
+      "group": "arms"
+    },
+    {
+      "match": "(bicep|biceps) curl",
+      "strava": "STANDING_DUMBBELL_BICEPS_CURL",
+      "group": "arms"
+    },
+    {
+      "match": "hamstring curl|leg curl",
+      "strava": "LEG_CURL_GENERIC",
+      "group": "arms"
+    },
+    {
+      "match": "curl",
+      "strava": "CURL_GENERIC",
+      "group": "arms"
+    },
+    {
+      "match": "(tricep|triceps) (pressdown|pushdown)",
+      "strava": "TRICEPS_PRESSDOWN",
+      "group": "arms"
+    },
+    {
+      "match": "overhead (tricep|triceps) extension.*cable|overhead (tricep|triceps) extension.*rope",
+      "strava": "CABLE_OVERHEAD_TRICEPS_EXTENSION",
+      "group": "arms"
+    },
+    {
+      "match": "overhead (tricep|triceps) extension",
+      "strava": "OVERHEAD_DUMBBELL_TRICEPS_EXTENSION",
+      "group": "arms"
+    },
+    {
+      "match": "skull crusher|tate press|(tricep|triceps) extension",
+      "strava": "TRICEPS_EXTENSION_GENERIC",
+      "group": "arms"
+    },
+    {
+      "match": "kickback",
+      "strava": "DUMBBELL_KICKBACK",
+      "group": "arms"
+    },
+    {
+      "match": "(tricep|triceps) dip|chest dip",
+      "strava": "TRICEP_DIP",
+      "group": "arms"
+    },
+    {
+      "match": "lateral raise.*seated",
+      "strava": "SEATED_DUMBBELL_LATERAL_RAISE",
+      "group": "shoulders"
+    },
+    {
+      "match": "lateral raise.*cable|cable.*lateral raise",
+      "strava": "CABLE_LATERAL_RAISE",
+      "group": "shoulders"
+    },
+    {
+      "match": "lateral raise|delt finisher",
+      "strava": "LATERAL_RAISE_GENERIC",
+      "group": "shoulders"
+    },
+    {
+      "match": "front raise",
+      "strava": "FRONT_RAISE",
+      "group": "shoulders"
+    },
+    {
+      "match": "y raise",
+      "strava": "FLOOR_Y_RAISE",
+      "group": "shoulders"
+    },
+    {
+      "match": "rear delt|reverse fly",
+      "strava": "DUMBBELL_REAR_DELT_FLY",
+      "group": "shoulders"
+    },
+    {
+      "match": "arnold",
+      "strava": "ARNOLD_PRESS",
+      "group": "shoulders"
+    },
+    {
+      "match": "push press",
+      "strava": "DUMBBELL_PUSH_PRESS",
+      "group": "shoulders"
+    },
+    {
+      "match": "shoulder press.*seated|anterior delt press",
+      "strava": "SEATED_DUMBBELL_SHOULDER_PRESS",
+      "group": "shoulders"
+    },
+    {
+      "match": "overhead press.*barbell",
+      "strava": "OVERHEAD_BARBELL_PRESS",
+      "group": "shoulders"
+    },
+    {
+      "match": "overhead press|shoulder press",
+      "strava": "OVERHEAD_DUMBBELL_PRESS",
+      "group": "shoulders"
+    },
+    {
+      "match": "incline bench press.*barbell",
+      "strava": "INCLINE_BARBELL_BENCH_PRESS",
+      "group": "chest"
+    },
+    {
+      "match": "incline bench press",
+      "strava": "INCLINE_DUMBBELL_BENCH_PRESS",
+      "group": "chest"
+    },
+    {
+      "match": "floor press.*barbell",
+      "strava": "BARBELL_FLOOR_PRESS",
+      "group": "chest"
+    },
+    {
+      "match": "floor press",
+      "strava": "DUMBBELL_FLOOR_PRESS",
+      "group": "chest"
+    },
+    {
+      "match": "bench press.*barbell",
+      "strava": "BARBELL_BENCH_PRESS",
+      "group": "chest"
+    },
+    {
+      "match": "bench press.*dumbbell",
+      "strava": "DUMBBELL_BENCH_PRESS",
+      "group": "chest"
+    },
+    {
+      "match": "bench press",
+      "strava": "BENCH_PRESS_GENERIC",
+      "group": "chest"
+    },
+    {
+      "match": "chest press",
+      "strava": "CHEST_PRESS",
+      "group": "chest"
+    },
+    {
+      "match": "chest fly.*(cable|cross)|cable.*chest fly",
+      "strava": "FLYE_GENERIC",
+      "group": "chest"
+    },
+    {
+      "match": "chest fly|flye?\\b",
+      "strava": "DUMBBELL_CHEST_FLY",
+      "group": "chest"
+    },
+    {
+      "match": "decline push ?up",
+      "strava": "DECLINE_PUSH_UP",
+      "group": "chest"
+    },
+    {
+      "match": "push ?up",
+      "strava": "PUSH_UP_GENERIC",
+      "group": "chest"
+    },
+    {
+      "match": "romanian deadlift.*single leg",
+      "strava": "SINGLE_LEG_DUMBBELL_ROMANIAN_DEADLIFTS",
+      "group": "legs"
+    },
+    {
+      "match": "romanian deadlift.*barbell",
+      "strava": "BARBELL_ROMANIAN_DEADLIFT",
+      "group": "legs"
+    },
+    {
+      "match": "romanian deadlift",
+      "strava": "DUMBBELL_ROMANIAN_DEADLIFTS",
+      "group": "legs"
+    },
+    {
+      "match": "trap bar",
+      "strava": "TRAP_BAR_DEADLIFT",
+      "group": "legs"
+    },
+    {
+      "match": "sumo deadlift",
+      "strava": "SUMO_DEADLIFT",
+      "group": "legs"
+    },
+    {
+      "match": "deadlift.*barbell",
+      "strava": "BARBELL_DEADLIFT",
+      "group": "legs"
+    },
+    {
+      "match": "deadlift",
+      "strava": "DEADLIFT_GENERIC",
+      "group": "legs"
+    },
+    {
+      "match": "hack squat",
+      "strava": "MACHINE_HACK_SQUAT",
+      "group": "legs"
+    },
+    {
+      "match": "bulgarian split squat|split squat.*rear foot",
+      "strava": "DUMBBELL_BULGARIAN_SPLIT_SQUATS",
+      "group": "legs"
+    },
+    {
+      "match": "split squat",
+      "strava": "DUMBBELL_SPLIT_SQUAT",
+      "group": "legs"
+    },
+    {
+      "match": "front squat",
+      "strava": "BARBELL_FRONT_SQUAT",
+      "group": "legs"
+    },
+    {
+      "match": "box squat",
+      "strava": "BARBELL_BOX_SQUAT",
+      "group": "legs"
+    },
+    {
+      "match": "back squat",
+      "strava": "BARBELL_BACK_SQUAT",
+      "group": "legs"
+    },
+    {
+      "match": "goblet squat",
+      "strava": "GOBLET_SQUAT",
+      "group": "legs"
+    },
+    {
+      "match": "sissy squat",
+      "strava": "SISSY_SQUAT",
+      "group": "legs"
+    },
+    {
+      "match": "squat",
+      "strava": "SQUAT_GENERIC",
+      "group": "legs"
+    },
+    {
+      "match": "leg press",
+      "strava": "LEG_PRESS",
+      "group": "legs"
+    },
+    {
+      "match": "leg extension",
+      "strava": "LEG_EXTENSIONS",
+      "group": "legs"
+    },
+    {
+      "match": "reverse lunge",
+      "strava": "REVERSE_LUNGE",
+      "group": "legs"
+    },
+    {
+      "match": "walking lunge",
+      "strava": "WALKING_LUNGE",
+      "group": "legs"
+    },
+    {
+      "match": "lunge",
+      "strava": "LUNGE_GENERIC",
+      "group": "legs"
+    },
+    {
+      "match": "step ?up",
+      "strava": "STEP_UP",
+      "group": "legs"
+    },
+    {
+      "match": "hip thrust",
+      "strava": "HIP_THRUST",
+      "group": "legs"
+    },
+    {
+      "match": "glute bridge",
+      "strava": "GLUTE_BRIDGE",
+      "group": "legs"
+    },
+    {
+      "match": "hip abduction",
+      "strava": "STANDING_HIP_ABDUCTION",
+      "group": "legs"
+    },
+    {
+      "match": "calf raise.*seated",
+      "strava": "SEATED_CALF_RAISE",
+      "group": "legs"
+    },
+    {
+      "match": "calf raise",
+      "strava": "STANDING_CALF_RAISE",
+      "group": "legs"
+    },
+    {
+      "match": "kettlebell swing|\\bswing\\b.*kettlebell",
+      "strava": "KETTLEBELL_SWING",
+      "group": "legs"
+    },
+    {
+      "match": "clean",
+      "strava": "DUMBBELL_CLEAN",
+      "group": "legs"
+    },
+    {
+      "match": "hanging knee raise",
+      "strava": "HANGING_KNEE_RAISE",
+      "group": "core"
+    },
+    {
+      "match": "hanging leg raise",
+      "strava": "HANGING_LEG_RAISE",
+      "group": "core"
+    },
+    {
+      "match": "knee raise",
+      "strava": "LYING_KNEE_RAISE",
+      "group": "core"
+    },
+    {
+      "match": "leg raise|garhammer|flutter kick|knee tuck|jackknife",
+      "strava": "LEG_RAISE_GENERIC",
+      "group": "core"
+    },
+    {
+      "match": "russian twist|core rotation",
+      "strava": "RUSSIAN_TWIST",
+      "group": "core"
+    },
+    {
+      "match": "side plank",
+      "strava": "SIDE_PLANK",
+      "group": "core"
+    },
+    {
+      "match": "plank",
+      "strava": "PLANK_GENERIC",
+      "group": "core"
+    },
+    {
+      "match": "cable crunch",
+      "strava": "CABLE_CRUNCH",
+      "group": "core"
+    },
+    {
+      "match": "oblique crunch",
+      "strava": "OBLIQUE_CRUNCH",
+      "group": "core"
+    },
+    {
+      "match": "crunch|sit ?up|v ?up|v sit",
+      "strava": "SIT_UP_GENERIC",
+      "group": "core"
+    },
+    {
+      "match": "ab rollout",
+      "strava": "AB_WHEEL_ROLLOUT",
+      "group": "core"
+    },
+    {
+      "match": "back extension",
+      "strava": "BACK_EXTENSION",
+      "group": "core"
+    },
+    {
+      "match": "halo",
+      "strava": "KETTLEBELL_HALO",
+      "group": "core"
+    },
+    {
+      "match": "wall sit",
+      "strava": "WALL_SIT",
+      "group": "core"
+    },
+    {
+      "match": "hip adduction",
+      "strava": "MACHINE_HIP_ADDUCTION",
+      "group": "core"
+    },
+    {
+      "match": "mountain climber",
+      "strava": "MOUNTAIN_CLIMBER",
+      "group": "core"
+    },
+    {
+      "match": "farmer|suitcase carry",
+      "strava": "FARMERS_CARRY",
+      "group": "core"
+    }
+  ]
+}

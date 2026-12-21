@@ -1,0 +1,64 @@
+# ladder-strava
+
+Ladder (joinladder.com) has no export and sends Strava only a title, a time and your heart rate. This repo gets your own sets, reps and weights out of Ladder and into Strava, so Strava shows sets, total volume and its muscle map.
+
+It's built to be run by an AI agent that can drive your browser and run commands, such as Claude with Claude in Chrome. Point your agent at this repo and ask it something like *"Send my Ladder workouts from this week to Strava."* [AGENTS.md](AGENTS.md) tells the agent how to do it safely.
+
+| File | What it is |
+|---|---|
+| `ladder_export.js` | Runs inside your signed-in Ladder tab and exports your journal as CSV. |
+| `ladder_strava.py` | Reads that CSV and sends the sets to Strava. Needs Python 3.9+, nothing to install. |
+| `exercise_map.json` | Maps Ladder movements to Strava exercise types. Edit it to add or fix movements. |
+| `AGENTS.md` | Instructions for your agent. |
+
+**It only reads your own data**, with your own Ladder sign-in. It uses the private API the Ladder web app itself uses. That API isn't documented or supported, so it could change or break at any time. The export pauses between calls; please don't loop it or schedule it.
+
+## What you do yourself
+
+1. **Sign in to Ladder** at <https://www.joinladder.com/app> in the browser your agent uses.
+2. **Connect Strava, once.**
+   1. Create an API app at <https://www.strava.com/settings/api>, with the callback domain set to `localhost`.
+   2. In a terminal, run `python3 ladder_strava.py auth`. It asks for the Client ID and Secret (the secret is hidden as you type), then opens Strava.
+   3. Click Authorize, and paste back the `http://localhost/?code=…` address you land on. It will look like an error page; that's expected.
+   4. Tokens are saved to `~/.config/ladder-strava/strava.json`, readable only by you. Your agent never sees the secret.
+3. **Approve each download** of the CSV, if your agent asks.
+4. **Choose a mode**:
+   - **upload (recommended)** posts each Ladder session as a new Weight Training activity with real structured sets. Turn off Ladder's own Strava sync first, because Strava rejects an upload that overlaps an activity that already exists. You lose Ladder's heart rate graph.
+   - **describe** keeps Ladder's sync and writes a readable set list into the description of the activity Ladder posted.
+
+Your agent shows you a dry run before it writes anything to Strava.
+
+## Running it without an agent
+
+1. **Export.**
+   1. Open the Chrome console on your signed-in Ladder tab.
+   2. Optionally set `window.__LADDER_OPTS = {first:'2026-12-01'}`.
+   3. Paste `ladder_export.js` and press Enter. Chrome may ask you to type `allow pasting` first.
+   4. `ladder-strength.csv` and `ladder-full.csv` land in Downloads.
+2. **Connect Strava** as above.
+3. **Send.** Every command is a dry run until you add `--apply`.
+   ```
+   python3 ladder_strava.py upload   ~/Downloads/ladder-strength.csv --since 2026-12-01 [--apply]
+   python3 ladder_strava.py describe ~/Downloads/ladder-strength.csv --date 2026-12-18 [--apply]
+   ```
+
+Options:
+
+- `--keep-cardio` includes Ladder's cardio finishers. By default the rower, treadmill, bike, walk and jog are left out, since many people click through them.
+- `--weight per-hand` halves two-dumbbell weights. The default uses exactly the number you entered in Ladder.
+
+A description block looks like this:
+
+```
+— Ladder sets —
+DOUBLE WIDE (Back)
+• Chest Supported Row: 8 @ 70 lb, 8 @ 110 lb ×2, 9 @ 110 lb
+— end Ladder sets —
+```
+
+## Known gaps
+
+- **The mapping is close, not exact.** Strava tags every set with one of its own exercise types. Ladder has hundreds of variants, so `exercise_map.json` maps each to the nearest type. For example, "Lateral Raise - Egyptian" becomes a generic lateral raise. The map covers about 99% of 18 months of one user's sets. Unmapped movements are listed and left out of the upload. Add an entry to fix one; pull requests are welcome.
+- **Set order is lost.** Ladder stamps every set with the session's save time, so sets are ordered by section and movement, light to heavy.
+- **Start time is estimated.** It's the save time minus the session timer, in your computer's time zone.
+- **Where sets show.** The Strava website shows sets, volume and the muscle map. The per-set detail is in the mobile app.
