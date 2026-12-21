@@ -2,7 +2,24 @@
 
 Ladder (joinladder.com) has no export and sends Strava only a title, a time and your heart rate. This repo gets your own sets, reps and weights out of Ladder and into Strava, so Strava shows sets, total volume and its muscle map.
 
-It's built to be run by an AI agent that can drive your browser and run commands, such as Claude with Claude in Chrome. Point your agent at this repo and ask it something like *"Send my Ladder workouts from this week to Strava."* [AGENTS.md](AGENTS.md) tells the agent how to do it safely.
+It's built to be run by an AI agent that can drive your browser and run commands on your computer, such as Claude with Claude in Chrome. [AGENTS.md](AGENTS.md) tells the agent how to do it safely.
+
+## Easy start (no coding needed)
+
+**You'll need:**
+- an AI agent that can use your web browser and run commands on your computer, such as Claude (the desktop app or Claude Code) with Claude in Chrome
+- a Ladder account, signed in at <https://www.joinladder.com/app> in that browser
+- a Strava account. Strava says its API now needs a subscription.
+
+**Copy this prompt into your agent:**
+
+> Please help me send my Ladder strength workouts to Strava using https://github.com/JonathanMalek/ladder-strava. Download it, read its AGENTS.md, and follow it exactly. I'm not a programmer, so walk me through anything I need to do myself one step at a time, such as connecting Strava. Start with my most recent Ladder workout, show me what you'd upload before you change anything in Strava, and wait for my OK.
+
+**After a workout, just say:**
+
+> Send today's Ladder workout to Strava.
+
+The agent does the work. You only sign in, approve a few steps, and say yes to the upload. The first time, it walks you through connecting Strava, which takes about five minutes. After that, each workout takes about a minute.
 
 | File | What it is |
 |---|---|
@@ -13,7 +30,7 @@ It's built to be run by an AI agent that can drive your browser and run commands
 
 **It only reads your own data**, with your own Ladder sign-in. It uses the private API the Ladder web app itself uses. That API isn't documented or supported, so it could change or break at any time. The export pauses between calls; please don't loop it or schedule it.
 
-## What you do yourself
+## What you do yourself (details)
 
 1. **Sign in to Ladder** at <https://www.joinladder.com/app> in the browser your agent uses.
 2. **Connect Strava, once.**

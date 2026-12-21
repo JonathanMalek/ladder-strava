@@ -4,6 +4,15 @@ You are helping one person move **their own** Ladder (joinladder.com) strength w
 
 The flow has three steps: export from Ladder in the browser, then dry run, then apply.
 
+Assume the person may not be a programmer. Explain each thing they must do themselves in plain words, one step at a time, and do everything else for them.
+
+## 0. Setup (first time only)
+
+1. Get the code, for example with `git clone https://github.com/JonathanMalek/ladder-strava`, or by downloading the ZIP and unpacking it. Put it somewhere sensible, such as `~/ladder-strava`.
+2. Check that `python3 --version` is 3.9 or newer. On a Mac without Python, point the person to <https://www.python.org/downloads/> or run `xcode-select --install`. Ask before installing anything.
+3. If `~/.config/ladder-strava/strava.json` doesn't exist, go through step 2 below with them before the first upload.
+4. Ask which mode they want. `upload` is recommended, and it needs Ladder's own Strava sync turned off, in the Ladder app under connected apps. Also ask whether they mark Ladder's cardio finishers done without doing them; if so, use `--skip-cardio`.
+
 ## Ground rules
 
 - **Never handle credentials.**
