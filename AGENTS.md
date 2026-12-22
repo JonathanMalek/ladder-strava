@@ -54,7 +54,7 @@ You need a browser tool that can run JavaScript in a page, such as Claude in Chr
    - With `download: false`, read `__ladder.csvStrength` from the page in slices and write it to a file where `ladder_strava.py` runs. Use this for small ranges only.
    - Some browser tools block output that looks like a query string or a cookie. If yours does, use the download.
 
-The strength CSV has one row per set. Its columns include `date`, `time`, `movement`, `variant`, `equipment`, `reps`, `weight_lb_logged`, `time_s`, `plan_workout`, `plan_type`, `plan_section`, `session_duration_min`, `session_kcal` and `session_id`. Warm-ups and stretches are already removed. `ladder-full.csv` keeps everything and marks the removed rows in `stretch_warmup_reason`.
+The strength CSV has one row per set. Its columns include `date`, `time`, `movement`, `variant`, `equipment`, `reps`, `weight_lb_logged`, `time_s`, `plan_workout`, `plan_type`, `plan_section`, `session_duration_min`, `session_kcal`, `session_id` and `entry_ord` (Ladder's set order, following the plan). Warm-ups and stretches are already removed. `ladder-full.csv` keeps everything and marks the removed rows in `stretch_warmup_reason`.
 
 ## 2. Connect Strava (once per person)
 

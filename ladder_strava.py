@@ -220,6 +220,14 @@ def movement_name(r):
 def sort_key(mode):
     return lambda r: (weight_lb(r, mode) or 0, fnum(r["reps"]) or 0, -(fnum(r["time_s"]) or 0))
 
+
+def in_order(rows, mode):
+    """Sets in the order Ladder lists them (entry_ord follows the plan: block, then set), when the CSV
+    has that column. Older CSVs fall back to section, movement, then light to heavy."""
+    if all(fnum(r.get("entry_ord")) is not None for r in rows):
+        return sorted(rows, key=lambda r: fnum(r["entry_ord"]))
+    return sorted(rows, key=lambda x: (x["plan_section"], movement_name(x), sort_key(mode)(x)))
+
 # ---------------------------------------------------------------- describe
 
 def set_label(r, mode):
@@ -242,15 +250,15 @@ def compress(labels):
 
 
 def format_block(rows, mode):
-    # Ladder stamps every set with the session's save time, so there is no set order:
-    # group by plan section and movement, sets light to heavy.
+    # Grouped by plan section and movement, in Ladder's order (see in_order).
     secs = OrderedDict()
-    for r in rows:
+    for r in in_order(rows, mode):
         secs.setdefault((r["plan_section"] or "").strip(), OrderedDict()).setdefault(movement_name(r), []).append(r)
     lines = [START, f"{rows[0]['plan_workout']} ({rows[0]['plan_type']})"]
-    for sec in sorted(secs, key=lambda x: (not x, x.lower())):
+    ordered = all(fnum(r.get("entry_ord")) is not None for r in rows)
+    for sec in (secs if ordered else sorted(secs, key=lambda x: (not x, x.lower()))):
         for mv, rs in secs[sec].items():
-            lines.append(f"• {mv}: {compress([set_label(r, mode) for r in sorted(rs, key=sort_key(mode))])}")
+            lines.append(f"• {mv}: {compress([set_label(r, mode) for r in (rs if ordered else sorted(rs, key=sort_key(mode)))])}")
     return "\n".join(lines + [END])
 
 
@@ -360,7 +368,7 @@ def build_upload(rows, mode):
     r0 = rows[0]
     start, _, minutes = session_window(rows)
     sets, unmapped = [], set()
-    for r in sorted(rows, key=lambda x: (x["plan_section"], movement_name(x), sort_key(mode)(x))):
+    for r in in_order(rows, mode):
         ex = exercise_type(r)
         if not ex:
             unmapped.add(movement_name(r))

@@ -93,7 +93,7 @@
       await pool([...new Set(Object.values(sess).map(s => s.workoutID).filter(Boolean))], async wid => {
         const w = await get('/workouts/' + wid);
         for (const m of (w.refMovements || [])) mvName[m.id] = { name: m.name, base: m.baseName, fam: m.movementFamilyID };
-        plans[wid] = { comps: Object.fromEntries((w.sections || []).flatMap(s => (s.movements || []).map(m => [m.id, { sec: (s.name || '').trim(), name: m.name, category: m.category, reps: m.reps, intensity: m.intensity, dur: m.duration, weight: m.weight, famName: m.movementFamilyName }]))) };
+        plans[wid] = { comps: Object.fromEntries((w.sections || []).flatMap(s => (s.movements || []).map(m => [m.id, { sec: (s.name || '').trim(), name: m.name, category: m.category, reps: m.reps, intensity: m.intensity, dur: m.duration, weight: m.weight, famName: m.movementFamilyName, so: s.order }]))) };
       });
       await pool([...new Set(ents.map(x => x.movementID))].filter(id => id && !mvName[id]), async id => {
         const m = await get('/movements/' + id); mvName[id] = { name: m.name, base: m.baseName, fam: m.movementFamilyID || m.movementFamilyId };
@@ -103,7 +103,7 @@
         let c = p.comps[x.workoutComponentID], sub = false; if (!c && s.mod[x.workoutComponentID]) { c = p.comps[s.mod[x.workoutComponentID]]; sub = !!c; } return c ? { ...c, sub } : null; };
       const q = v => { if (v === undefined || v === null) return ''; const t = String(v); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
       const pct = v => /^P\d+$/.test(v || '') ? v.slice(1) : (v || '');
-      const H = ['date','time','movement','variant','equipment','effort_pct','amrap','reps','weight_lb_logged','weight_per_hand_lb','est_1rm_lb','time_s','rounds','plan_workout','plan_type','plan_date','plan_section','plan_movement','plan_category','plan_reps','plan_effort_pct','plan_duration_s','plan_weight_cue','substituted','session_pct_complete','session_duration_min','session_rating','session_hr_avg','session_hr_max','session_kcal','stretch_warmup_reason','session_id','workout_id','entry_id'];
+      const H = ['date','time','movement','variant','equipment','effort_pct','amrap','reps','weight_lb_logged','weight_per_hand_lb','est_1rm_lb','time_s','rounds','plan_workout','plan_type','plan_date','plan_section','plan_movement','plan_category','plan_reps','plan_effort_pct','plan_duration_s','plan_weight_cue','substituted','session_pct_complete','session_duration_min','session_rating','session_hr_avg','session_hr_max','session_kcal','stretch_warmup_reason','session_id','workout_id','entry_id','entry_ord','plan_section_order'];
       const rows = ents.map(x => {
         const mv = mvName[x.movementID] || {}; const c = planFor(x) || {}; const s = sess[x.workoutSessionID] || {};
         const movement = famName[mv.fam] || c.famName || mv.base || ''; const variant = mv.name || '';
@@ -117,8 +117,8 @@
         return [d, (t || '').slice(0, 8), movement, variant, eq, pct(x.intensity), x.intensity === 'AMRAP' ? 'Y' : '', x.numReps, lb, per, x.massOneRepMax, x.timeS, x.roundCount,
           s.name, s.type, (s.dateStr || '').slice(0, 10), c.sec, c.name, c.category, c.reps, pct(c.intensity), c.dur, c.weight, c.sub ? 'Y' : '',
           s.percentCompleted, s.timerDurationSeconds != null ? Math.round(s.timerDurationSeconds / 60) : '', s.rating, s.heartBPMAvg != null ? Math.round(s.heartBPMAvg) : '', s.heartBPMMax, s.burnedCaloriesKCal != null ? Math.round(s.burnedCaloriesKCal) : '',
-          why.join('+'), x.workoutSessionID, s.workoutID, x.id];
-      }).sort((a, b) => (a[0] + a[1]).localeCompare(b[0] + b[1]));
+          why.join('+'), x.workoutSessionID, s.workoutID, x.id, x.entryOrd ?? '', c.so ?? ''];
+      }).sort((a, b) => (a[0] + a[1]).localeCompare(b[0] + b[1]) || (Number(a[34]) || 0) - (Number(b[34]) || 0));
       const toCsv = rs => [H.join(',')].concat(rs.map(r => r.map(q).join(','))).join('\n') + '\n';
       const kept = rows.filter(r => !r[30]);
       st.csvStrength = toCsv(kept); st.csvFull = toCsv(rows);

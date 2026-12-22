@@ -92,7 +92,7 @@ DOUBLE WIDE (Back)
 ## Known gaps
 
 - **The mapping is close, not exact.** Strava tags every set with one of its own exercise types. Ladder has hundreds of variants, so `exercise_map.json` maps each to the nearest type. For example, "Lateral Raise - Egyptian" becomes a generic lateral raise. The map covers about 99% of 18 months of one user's sets. Unmapped movements are listed and left out of the upload. Add an entry to fix one; pull requests are welcome.
-- **Set order is lost.** Ladder stamps every set with the session's save time, so sets are ordered by section and movement, light to heavy.
+- **Set order follows Ladder's plan.** Sets go in the order the workout lists them, block by block. CSVs exported before v0.2.0 lack the `entry_ord` column, so their sets are ordered by section and movement, light to heavy.
 - **Start time is estimated.** It's the save time minus the session timer, in your computer's time zone.
 - **Where sets show.** The Strava website shows sets, volume and the muscle map. The per-set detail is in the mobile app.
 
