@@ -1,0 +1,30 @@
+name: Unmapped movement
+description: A Ladder movement was "not mapped, left out" in the dry run
+title: "Unmapped: "
+labels: ["exercise-map"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! Each of these is usually a one-line fix to `exercise_map.json`.
+        Please don't paste tokens, CSV files or anything beyond the movement details below.
+  - type: input
+    id: movement
+    attributes:
+      label: Movement name
+      description: Exactly as the dry run printed it after "not mapped, left out:"
+      placeholder: "Lateral Raise - Egyptian"
+    validations:
+      required: true
+  - type: input
+    id: equipment
+    attributes:
+      label: Equipment
+      description: From the `equipment` column of ladder-strength.csv, if you know it
+      placeholder: "Cable Machine"
+  - type: input
+    id: suggestion
+    attributes:
+      label: Suggested Strava exercise type (optional)
+      description: A value from Strava's list, https://developers.strava.com/docs/uploads/ (JSON - Strength Training > Supported Exercises)
+      placeholder: "CABLE_LATERAL_RAISE"
