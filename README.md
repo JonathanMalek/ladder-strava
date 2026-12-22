@@ -24,7 +24,7 @@ This project isn't affiliated with Ladder or Strava. Use it with your own accoun
 
 **Copy this prompt into your agent:**
 
-> Please help me send my Ladder strength workouts to Strava using https://github.com/JonathanMalek/ladder-strava. Download it, read its AGENTS.md, and follow it exactly. I'm not a programmer, so walk me through anything I need to do myself one step at a time, such as connecting Strava. Start with my most recent Ladder workout, show me what you'd upload before you change anything in Strava, and wait for my OK.
+> Please help me send my Ladder strength workouts to Strava using https://github.com/JonathanMalek/ladder-strava. Download it, read its AGENTS.md, and follow it exactly. Walk me through anything I need to do myself one step at a time, such as connecting Strava. Start with my most recent Ladder workout, show me what you'd upload before you change anything in Strava, and wait for my OK.
 
 **After a workout, just say:**
 
